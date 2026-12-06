@@ -1,4 +1,4 @@
-﻿# Resolve Codex home in the same order as Codex CLI:
+# Resolve Codex home in the same order as Codex CLI:
 # 1) current-process CODEX_HOME
 # 2) persisted current-user CODEX_HOME
 # 3) default %USERPROFILE%\.codex
@@ -905,7 +905,7 @@ function cx {
         [string[]]$Rest
     )
 
-    $codexArgs = Add-CxDaemonCompatibility -Arguments $Rest
+    $codexArgs = @(Add-CxDaemonCompatibility -Arguments $Rest)
 
     if (
         $Name -eq "official" -or
@@ -946,7 +946,7 @@ function cxr {
         "--last"
     ) + @($Rest)
 
-    $codexArgs = Add-CxDaemonCompatibility -Arguments $sessionArgs
+    $codexArgs = @(Add-CxDaemonCompatibility -Arguments $sessionArgs)
 
     if (
         $Name -eq "official" -or
@@ -987,7 +987,7 @@ function cxh {
         "--all"
     ) + @($Rest)
 
-    $codexArgs = Add-CxDaemonCompatibility -Arguments $sessionArgs
+    $codexArgs = @(Add-CxDaemonCompatibility -Arguments $sessionArgs)
 
     if (
         $Name -eq "official" -or
