@@ -5,14 +5,14 @@
 
 
 
-# CXH_PWSH7_RELAUNCH
+# CX_PWSH7_RELAUNCH
 # Use PowerShell 7 for installation. Windows PowerShell 5.1 remains
-# a Windows compatibility component, but CXH will not configure it.
+# a Windows compatibility component, but CX will not configure it.
 if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt 7) {
     $pwsh = Get-Command pwsh -ErrorAction SilentlyContinue
 
     if (!$pwsh) {
-        throw "CXH 安装需要 PowerShell 7+。请先安装 PowerShell 7，然后使用 pwsh 运行本脚本。"
+        throw "CX 安装需要 PowerShell 7+。请先安装 PowerShell 7，然后使用 pwsh 运行本脚本。"
     }
 
     $relaunchArgs = @(
@@ -36,14 +36,14 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     exit $LASTEXITCODE
 }
 # ============================================================
-# CXH Provider Manager Installer
+# CX Installer
 # ============================================================
 
 $ErrorActionPreference = "Stop"
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
-Write-Host "       CXH Provider Manager Installer       " -ForegroundColor Cyan
+Write-Host "       CX Installer       " -ForegroundColor Cyan
 Write-Host "============================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -57,7 +57,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 
 $codexCommand = Get-Command codex -ErrorAction SilentlyContinue
 if (!$codexCommand) {
-    Write-Warning "当前终端找不到 codex 命令。CXH 仍会安装，但使用前请先安装/修复 OpenAI Codex CLI。"
+    Write-Warning "当前终端找不到 codex 命令。CX 仍会安装，但使用前请先安装/修复 OpenAI Codex CLI。"
 }
 else {
     Write-Host "Codex CLI：" -ForegroundColor DarkGray
@@ -99,7 +99,7 @@ if (!(Test-Path -LiteralPath $CodexHome)) {
     New-Item -ItemType Directory -Force -Path $CodexHome | Out-Null
 }
 
-# 如果用户显式指定了 CodexHome，则让 Codex CLI 和 CXH 都永久使用同一目录。
+# 如果用户显式指定了 CodexHome，则让 Codex CLI 和 CX 都永久使用同一目录。
 if ($CodexHomeWasExplicit) {
     [Environment]::SetEnvironmentVariable(
         "CODEX_HOME",
@@ -125,7 +125,7 @@ elseif ([string]::IsNullOrWhiteSpace($env:CODEX_HOME)) {
 }
 
 # ============================================================
-# 解析 CXH 管理器安装目录
+# 解析 CX 管理器安装目录
 # ============================================================
 
 # 默认直接安装到 Codex Home。
@@ -160,7 +160,7 @@ Write-Host ""
 Write-Host "Codex 数据目录：" -ForegroundColor Cyan
 Write-Host "  $CodexHome"
 
-Write-Host "CXH 管理器目录：" -ForegroundColor Cyan
+Write-Host "CX 管理器目录：" -ForegroundColor Cyan
 Write-Host "  $ManagerInstallDir"
 
 # ============================================================
@@ -210,6 +210,7 @@ if (!(Test-Path -LiteralPath $ProfilePath)) {
     New-Item -ItemType File -Force -Path $ProfilePath | Out-Null
 }
 
+# Keep the original marker IDs for backward-compatible Profile upgrades.
 $BeginMarker = "# >>> CXH-PROVIDER-MANAGER"
 $EndMarker   = "# <<< CXH-PROVIDER-MANAGER"
 
@@ -218,24 +219,24 @@ $EscapedCodexHome = $CodexHome.Replace("'", "''")
 
 $LoaderBlock = @"
 $BeginMarker
-# CXH Provider Manager
+# CX
 
 # Keep this PowerShell session aligned with the Codex data directory
 # selected during installation.
 `$env:CODEX_HOME = '$EscapedCodexHome'
 
-`$cxhManager = '$EscapedTargetManager'
+`$cxManager = '$EscapedTargetManager'
 
-if (Test-Path -LiteralPath `$cxhManager) {
+if (Test-Path -LiteralPath `$cxManager) {
     try {
-        . `$cxhManager
+        . `$cxManager
     }
     catch {
         Write-Warning "Codex Provider Manager 加载失败：`$(`$_.Exception.Message)"
     }
 }
 else {
-    Write-Warning "找不到 Codex Provider Manager：`$cxhManager"
+    Write-Warning "找不到 Codex Provider Manager：`$cxManager"
 }
 $EndMarker
 "@
@@ -250,7 +251,7 @@ $ManagedPattern = "(?ms)" +
     ".*?" +
     [regex]::Escape($EndMarker)
 
-# Remove every previously managed CXH loader block first.
+# Remove every previously managed CX loader block first.
 # Re-running the installer therefore cannot create duplicate loaders.
 $CleanProfile = [regex]::Replace(
     $ExistingProfile,
@@ -258,7 +259,7 @@ $CleanProfile = [regex]::Replace(
     ""
 )
 
-# Remove the legacy pre-marker loader used by older CXH releases.
+# Remove the legacy pre-marker loader used by older CX releases.
 $LegacyPattern = "(?ms)^\s*\`$CodexProviderManager\s*=\s*Join-Path.*?^\s*else\s*\{.*?^\s*\}\s*"
 $CleanProfile = [regex]::Replace(
     $CleanProfile,
@@ -307,7 +308,7 @@ if ($ProfileChanged) {
 }
 else {
     Write-Host ""
-    Write-Host "PowerShell Profile 中的 CXH Loader 已是最新。" -ForegroundColor DarkGray
+    Write-Host "PowerShell Profile 中的 CX Loader 已是最新。" -ForegroundColor DarkGray
     Write-Host "  $ProfilePath" -ForegroundColor DarkGray
 }
 
@@ -350,14 +351,14 @@ if ($MissingCommands.Count -gt 0) {
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Green
-Write-Host "              CXH 安装完成                  " -ForegroundColor Green
+Write-Host "              CX 安装完成                  " -ForegroundColor Green
 Write-Host "============================================" -ForegroundColor Green
 Write-Host ""
 
 Write-Host "Codex 数据目录：" -ForegroundColor Cyan
 Write-Host "  $CodexHome"
 
-Write-Host "CXH 管理器：" -ForegroundColor Cyan
+Write-Host "CX 管理器：" -ForegroundColor Cyan
 Write-Host "  $TargetManager"
 
 Write-Host "PowerShell Profile：" -ForegroundColor Cyan
@@ -370,5 +371,5 @@ Write-Host "  cx official"
 Write-Host "  cxh official"
 
 Write-Host ""
-Write-Host "关闭并重新打开 PowerShell 后，CODEX_HOME 与 CXH 都会自动加载。"
+Write-Host "关闭并重新打开 PowerShell 后，CODEX_HOME 与 CX 都会自动加载。"
 Write-Host ""

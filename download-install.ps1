@@ -2,19 +2,19 @@
     [string]$SourceDir,
     [string]$ManagerInstallDir,
     [string]$CodexHome,
-    [string]$RepoUrl = "https://github.com/V1rnn4r/CXH-ProviderManager.git"
+    [string]$RepoUrl = "https://github.com/V1rnn4r/CX-ProviderManager.git"
 )
 
 
 
-# CXH_PWSH7_RELAUNCH
+# CX_PWSH7_RELAUNCH
 # Use PowerShell 7 for installation. Windows PowerShell 5.1 remains
-# a Windows compatibility component, but CXH will not configure it.
+# a Windows compatibility component, but CX will not configure it.
 if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt 7) {
     $pwsh = Get-Command pwsh -ErrorAction SilentlyContinue
 
     if (!$pwsh) {
-        throw "CXH 安装需要 PowerShell 7+。请先安装 PowerShell 7，然后使用 pwsh 运行本脚本。"
+        throw "CX 安装需要 PowerShell 7+。请先安装 PowerShell 7，然后使用 pwsh 运行本脚本。"
     }
 
     $relaunchArgs = @(
@@ -48,14 +48,14 @@ if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -lt
     exit $LASTEXITCODE
 }
 # ============================================================
-# CXH Downloader + Installer
+# CX Downloader + Installer
 # ============================================================
 
 $ErrorActionPreference = "Stop"
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
-Write-Host "       CXH Downloader + Installer           " -ForegroundColor Cyan
+Write-Host "       CX Downloader + Installer           " -ForegroundColor Cyan
 Write-Host "============================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -73,12 +73,18 @@ if (!$git) {
 # ============================================================
 
 if ([string]::IsNullOrWhiteSpace($SourceDir)) {
-    $DefaultSourceDir = Join-Path $env:USERPROFILE "CXH-ProviderManager"
+    $DefaultSourceDir = Join-Path $env:USERPROFILE "CX"
+    # Reuse an existing installation from before the project rename.
+    $LegacySourceDir = Join-Path $env:USERPROFILE "CXH-ProviderManager"
+    if (!(Test-Path -LiteralPath $DefaultSourceDir) -and
+        (Test-Path -LiteralPath (Join-Path $LegacySourceDir ".git"))) {
+        $DefaultSourceDir = $LegacySourceDir
+    }
 
     Write-Host "1/3 选择 Git 仓库源码目录" -ForegroundColor Cyan
     Write-Host "可以放在任意盘，例如：" -ForegroundColor DarkGray
-    Write-Host "  D:\Tools\CXH-ProviderManager" -ForegroundColor DarkGray
-    Write-Host "  E:\project\cxh" -ForegroundColor DarkGray
+    Write-Host "  D:\Tools\CX" -ForegroundColor DarkGray
+    Write-Host "  E:\project\cx" -ForegroundColor DarkGray
     Write-Host ""
 
     $answer = Read-Host "源码下载目录（直接回车使用 $DefaultSourceDir）"
@@ -135,19 +141,19 @@ if ([string]::IsNullOrWhiteSpace($CodexHome)) {
 $CodexHome = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CodexHome)
 
 # ============================================================
-# 3. CXH 管理器目录
+# 3. CX 管理器目录
 # ============================================================
 
 if ([string]::IsNullOrWhiteSpace($ManagerInstallDir)) {
     $DefaultManagerDir = $CodexHome
 
     Write-Host ""
-    Write-Host "3/3 选择 CXH 管理器安装目录" -ForegroundColor Cyan
+    Write-Host "3/3 选择 CX 管理器安装目录" -ForegroundColor Cyan
     Write-Host "默认与 Codex 数据放在一起。" -ForegroundColor DarkGray
-    Write-Host "也可以单独放，例如 D:\Tools\CXH。" -ForegroundColor DarkGray
+    Write-Host "也可以单独放，例如 D:\Tools\CX。" -ForegroundColor DarkGray
     Write-Host ""
 
-    $answer = Read-Host "CXH 管理器安装目录（直接回车使用 $DefaultManagerDir）"
+    $answer = Read-Host "CX 管理器安装目录（直接回车使用 $DefaultManagerDir）"
 
     if ([string]::IsNullOrWhiteSpace($answer)) {
         $ManagerInstallDir = $DefaultManagerDir
@@ -163,7 +169,7 @@ Write-Host ""
 Write-Host "========== 安装计划 ==========" -ForegroundColor Cyan
 Write-Host "源码目录：      $SourceDir"
 Write-Host "Codex 数据目录：$CodexHome"
-Write-Host "CXH 管理器目录：$ManagerInstallDir"
+Write-Host "CX 管理器目录：$ManagerInstallDir"
 
 # ============================================================
 # 下载 / 更新 Git 仓库
@@ -190,7 +196,7 @@ if (Test-Path -LiteralPath $SourceDir) {
         }
 
         Write-Host ""
-        Write-Host "正在克隆 CXH..." -ForegroundColor Cyan
+        Write-Host "正在克隆 CX..." -ForegroundColor Cyan
 
         git clone $RepoUrl $SourceDir
 
@@ -207,7 +213,7 @@ else {
     }
 
     Write-Host ""
-    Write-Host "正在克隆 CXH..." -ForegroundColor Cyan
+    Write-Host "正在克隆 CX..." -ForegroundColor Cyan
 
     git clone $RepoUrl $SourceDir
 
@@ -227,7 +233,7 @@ if (!(Test-Path -LiteralPath $Installer)) {
 }
 
 Write-Host ""
-Write-Host "开始安装 CXH..." -ForegroundColor Cyan
+Write-Host "开始安装 CX..." -ForegroundColor Cyan
 
 & $Installer `
     -CodexHome $CodexHome `
@@ -245,7 +251,7 @@ Write-Host "  $SourceDir"
 Write-Host "Codex 数据目录：" -ForegroundColor Cyan
 Write-Host "  $CodexHome"
 
-Write-Host "CXH 管理器：" -ForegroundColor Cyan
+Write-Host "CX 管理器：" -ForegroundColor Cyan
 Write-Host "  $(Join-Path $ManagerInstallDir 'CodexProviderManager.ps1')"
 
 Write-Host ""
